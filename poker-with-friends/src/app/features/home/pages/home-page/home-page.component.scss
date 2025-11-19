@@ -1,0 +1,13 @@
+:host {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #002f17 0%, #000d06 60%, #000 100%);
+  font-family: 'Segoe UI', sans-serif;
+  color: #f5f5f5;
+  margin: 0;
+  padding: 2rem 0 0;
+  align-items: flex-start;
+  justify-content: center;
+}
+

@@ -1,0 +1,145 @@
+<div class="game-page">
+  <app-messages [messages]="messages"></app-messages>
+
+  <ng-container *ngIf="state() as table">
+    <div class="table-wrapper" [class.showdown]="table.status === 'showdown'">
+      <div class="table-surface">
+        <div class="table-inner">
+          <div class="pot">Pozo: {{ table.pot | currency:'USD':'symbol':'1.0-0' }}</div>
+          <div class="phase" *ngIf="table && table.phase && table.phase !== 'waiting' && table.phase !== 'showdown'">
+            {{ getPhaseLabel(table.phase) }}
+          </div>
+          <div class="countdown" *ngIf="isMyTurn() && timeLeft() > 0">{{ timeLeft() }}s</div>
+          <div class="hand-result" *ngIf="handMessage() as handMsg">{{ handMsg }}</div>
+        </div>
+      </div>
+
+      <div class="seats">
+        <div class="seat seat-{{ seat }}" *ngFor="let seat of seats" [class.empty]="!playerAt(seat)">
+          <ng-container *ngIf="playerAt(seat) as player; else emptySeat">
+            <div class="player" [ngClass]="playerSeatClasses(player)">
+              <div class="header">
+                <span class="name">{{ player.name }}</span>
+                <span class="chips">{{ player.chips | currency:'USD':'symbol':'1.0-0' }}</span>
+              </div>
+              <div class="status-text">
+                <span *ngIf="player.bet > 0">Apuesta actual: {{ player.bet | currency:'USD':'symbol':'1.0-0' }}</span>
+                <span class="action" *ngIf="player.lastAction">{{ player.lastAction }}</span>
+                <span *ngIf="player.folded">Se retiró</span>
+                <span *ngIf="player.allIn && !player.folded">All-in</span>
+              </div>
+            </div>
+          </ng-container>
+          <ng-template #emptySeat>
+            <div class="player placeholder">Asiento libre</div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+    <section class="actions" *ngIf="me() as myself">
+      <!-- Info de fase y pozo para mobile -->
+      <div class="mobile-game-info" *ngIf="table.phase !== 'waiting' && table.phase !== 'showdown'">
+        <div class="mobile-pot">Pozo: {{ table.pot | currency:'USD':'symbol':'1.0-0' }}</div>
+        <div class="mobile-phase">{{ getPhaseLabel(table.phase) }}</div>
+      </div>
+
+      <div class="action-info">
+        <div>Jugador: <strong>{{ myself.name }}</strong></div>
+        <div>Saldo: <strong>{{ myself.chips | currency:'USD':'symbol':'1.0-0' }}</strong></div>
+        <div>Apuesta actual: <strong>{{ myself.bet | currency:'USD':'symbol':'1.0-0' }}</strong></div>
+        <div *ngIf="callAmount() > 0">Para pagar: <strong>{{ callAmount() | currency:'USD':'symbol':'1.0-0' }}</strong></div>
+      </div>
+
+      <div class="chips-selector" *ngIf="isMyTurn() && canRaise()">
+        <p>Elige fichas para aumentar la apuesta (total objetivo: {{ targetBet() | currency:'USD':'symbol':'1.0-0' }}, disponible: {{ me()?.chips | currency:'USD':'symbol':'1.0-0' }})</p>
+        <div class="chips">
+          <button
+            type="button"
+            class="chip"
+            *ngFor="let chip of chips"
+            [style.background-image]="'url(' + chip.image + ')'"
+            (click)="addChip(chip)"
+          >
+            {{ chip.label }}
+          </button>
+        </div>
+        <div class="selected">
+          Fichas seleccionadas:
+          <span *ngIf="selectedChips().length; else noneSelected">{{ chipsTotal() | currency:'USD':'symbol':'1.0-0' }}</span>
+          <ng-template #noneSelected>0</ng-template>
+          <button type="button" class="reset" (click)="resetChips()">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="action-buttons" *ngIf="isMyTurn(); else waitingMessage">
+        <button type="button" class="danger" (click)="performFold()">Retirarse</button>
+        <button type="button" (click)="performCheck()" [disabled]="!canCheck()">Pasar</button>
+        <button type="button" (click)="performCall()" [disabled]="!canCall()">Pagar {{ callAmount() | currency:'USD':'symbol':'1.0-0' }}</button>
+        <button type="button" class="primary" (click)="performRaise()" [disabled]="!canRaise()">Subir a {{ targetBet() | currency:'USD':'symbol':'1.0-0' }}</button>
+        <button type="button" class="allin" (click)="performAllIn()" [disabled]="!canAllIn()" *ngIf="canAllIn() && allInAmount() > 0">All-in ({{ allInAmount() | currency:'USD':'symbol':'1.0-0' }})</button>
+      </div>
+      <ng-template #waitingMessage>
+        <div class="waiting" *ngIf="table.status !== 'awaiting-winner'; else awaitingWinnerText">
+          Esperando a que juegue {{ waitingPlayerName() }}...
+        </div>
+      </ng-template>
+      <ng-template #awaitingWinnerText>
+        <div class="waiting">Esperando la selección del ganador...</div>
+      </ng-template>
+    </section>
+
+    <section
+      class="winner-selection"
+      *ngIf="table.status === 'awaiting-winner' && table.winnerSelection?.required"
+    >
+      <h2>Elegí quién ganó la mano</h2>
+      <p>Seleccioná uno o varios jugadores activos y confirmá para repartir el pozo actual.</p>
+
+      <div class="winner-options" *ngIf="table.winnerSelection">
+        <button
+          type="button"
+          class="winner-option"
+          *ngFor="let contender of table.winnerSelection.contenders"
+          [class.selected]="isWinnerSelected(contender.id)"
+          (click)="toggleWinner(contender.id)"
+        >
+          <span class="name">{{ contender.name }}</span>
+          <span class="chips">{{ contender.chips | currency:'USD':'symbol':'1.0-0' }}</span>
+        </button>
+      </div>
+
+      <div class="winner-controls">
+        <input
+          type="text"
+          maxlength="80"
+          placeholder="Descripción opcional (ej: escalera, todos se retiraron...)"
+          [value]="winnerNote()"
+          (input)="updateWinnerNote($any($event.target).value)"
+        />
+        <div class="buttons">
+          <button
+            type="button"
+            class="primary"
+            (click)="confirmWinners()"
+            [disabled]="manualWinners().length === 0"
+          >
+            Confirmar reparto
+          </button>
+          <button
+            type="button"
+            class="ghost"
+            (click)="clearWinnerSelection()"
+            [disabled]="manualWinners().length === 0 && !winnerNote()"
+          >
+            Limpiar selección
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-status" *ngIf="table.status === 'waiting' && table.players.length < 2">
+      Necesitas al menos dos jugadores para comenzar. Comparte la URL local con tus amigos en la red.
+    </section>
+  </ng-container>
+</div>

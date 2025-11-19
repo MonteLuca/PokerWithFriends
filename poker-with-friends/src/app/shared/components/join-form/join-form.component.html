@@ -1,0 +1,13 @@
+<div class="join-panel">
+  <h1>Poker With Friends</h1>
+  <p>Unite a la partida ingresando tu nombre. Asegúrate de estar en la misma red que el anfitrión.</p>
+  <form [formGroup]="joinForm" (ngSubmit)="onSubmit()">
+    <label for="name">Tu nombre</label>
+    <input id="name" type="text" formControlName="name" placeholder="Ej: Monte" />
+    <div class="error" *ngIf="joinForm.controls.name.invalid && joinForm.controls.name.touched">
+      El nombre debe tener entre 2 y 32 caracteres.
+    </div>
+    <button type="submit">Unirse</button>
+  </form>
+</div>
+
