@@ -45,7 +45,6 @@ function call(player, currentBet) {
     };
   }
 
-  // Si no tiene fichas
   if (player.chips <= 0) {
     return {
       success: false,
@@ -121,7 +120,6 @@ function raise(player, targetAmount, currentBet, minRaise, maxBet) {
     };
   }
 
-  // Si no tiene fichas
   if (player.chips <= 0) {
     return {
       success: false,

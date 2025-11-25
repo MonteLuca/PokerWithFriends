@@ -85,14 +85,12 @@ export class GameService implements OnDestroy {
   }
 
   allIn(): void {
-    // All-in se envía como un raise con el monto total disponible
     const currentState = this.stateSubject.value;
     const me = this.meSubject.value;
     if (!currentState || !me) {
       this.errorsSubject.next('No se puede hacer all-in sin información del jugador.');
       return;
     }
-    // Calcular monto total disponible (bet actual + chips disponibles)
     const maxBet = me.bet + me.chips;
     this.sendAction({ type: 'allIn' });
   }

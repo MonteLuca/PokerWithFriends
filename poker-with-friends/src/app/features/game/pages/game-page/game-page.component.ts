@@ -65,7 +65,6 @@ export class GamePageComponent implements OnInit {
       this.pushMessage(msg);
     });
 
-    // Redirigir a home si se desconecta
     this.gameService.state$
       .pipe(
         filter((state) => state === null),
@@ -167,7 +166,6 @@ export class GamePageComponent implements OnInit {
     if (!player) {
       return false;
     }
-    // Solo se puede hacer all-in si tiene chips disponibles y no está all-in ya
     return player.chips > 0 && !player.allIn && !player.folded;
   }
 
@@ -176,7 +174,6 @@ export class GamePageComponent implements OnInit {
     if (!player) {
       return 0;
     }
-    // All-in muestra solo los chips disponibles (no el total con la apuesta actual)
     return player.chips;
   }
 
@@ -202,38 +199,27 @@ export class GamePageComponent implements OnInit {
       return;
     }
     
-    // Calcular cuánto puede apostar realmente (considerando su saldo disponible)
-    // El target bet es la apuesta TOTAL (bet actual + fichas seleccionadas)
-    // Los chips disponibles son los que tiene sin usar
-    const availableChips = player.chips; // Chips disponibles sin usar
-    const currentBet = player.bet; // Apuesta actual ya realizada
-    const chipsSelected = this.chipsTotal(); // Fichas adicionales seleccionadas
-    const currentTotalBet = currentBet + chipsSelected; // Apuesta total actual
+    const availableChips = player.chips;
+    const currentBet = player.bet;
+    const chipsSelected = this.chipsTotal();
     
-    // No permitir agregar más fichas de las que tiene disponibles
     if (chipsSelected + chip.value > availableChips) {
-      // Ya alcanzó el máximo de fichas disponibles
       return;
     }
     
-    // Calcular el nuevo target total respetando los límites del juego
-    const max = this.maxBet(); // Máximo técnico del juego
-    const minRaise = this.minRaiseTarget(); // Mínimo para subir
+    const max = this.maxBet();
+    const minRaise = this.minRaiseTarget();
     const newTotalSelected = chipsSelected + chip.value;
     const newTotalBet = currentBet + newTotalSelected;
     
-    // Asegurar que cumple con el mínimo de raise
     const finalTargetBet = Math.max(newTotalBet, Math.min(minRaise, max));
     
-    // Limitar al máximo disponible (chips + bet actual)
     const maxPossible = currentBet + availableChips;
     const finalTarget = Math.min(finalTargetBet, Math.min(max, maxPossible));
     
-    // Actualizar fichas seleccionadas y target bet
     const actualChipsNeeded = finalTarget - currentBet;
     this.targetBet.set(finalTarget);
     
-    // Ajustar las fichas seleccionadas si superamos el límite
     if (actualChipsNeeded <= availableChips) {
       this.selectedChips.set([...this.selectedChips(), chip.value]);
     }

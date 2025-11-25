@@ -341,7 +341,6 @@ class PokerTable {
       return;
     }
 
-    // Validar acción usando función pura
     const gameState = this.buildState();
     const validation = validateAction(player, payload, gameState);
     
@@ -815,7 +814,6 @@ class PokerTable {
       },
     };
     
-    // Enviar evento a todos los clientes conectados
     this.server.clients.forEach((client) => {
       if (client.readyState === client.OPEN) {
         try {

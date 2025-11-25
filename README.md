@@ -2,7 +2,7 @@
 
 Una aplicación de poker Texas Hold'em en tiempo real para jugar con amigos en la red local. Diseñada para usar cartas físicas mientras el sistema maneja las apuestas, el pozo y la gestión del juego.
 
-![Poker With Friends](./docs/screenshots/desktop.jpg)
+![Poker With Friends](./poker-with-friends/docs/screenshots/desktop.jpg)
 
 ## 📋 Tabla de Contenidos
 
@@ -270,25 +270,25 @@ El código sigue estos principios:
 
 ### Vista Desktop
 
-![Vista Desktop](./docs/screenshots/desktop.jpg)
+![Vista Desktop](./poker-with-friends/docs/screenshots/desktop.jpg)
 
 *Descripción: Vista completa de la mesa en PC*
 
 ### Vista Mobile
 
-![Vista Mobile](./docs/screenshots/mobile.jpg)
+![Vista Mobile](./poker-with-friends/docs/screenshots/mobile.jpg)
 
 *Descripción: Interfaz optimizada para móvil*
 
 ### Pantalla de Inicio
 
-![Pantalla de Inicio](./docs/screenshots/home.jpg)
+![Pantalla de Inicio](./poker-with-friends/docs/screenshots/home.jpg)
 
 *Descripción: Pantalla para ingresar nombre y unirse*
 
 ### Selección de Ganadores
 
-![Selección de Ganadores](./docs/screenshots/winners.jpg)
+![Selección de Ganadores](./poker-with-friends/docs/screenshots/winners.jpg)
 
 *Descripción: Pantalla para declarar ganadores*
 

@@ -18,7 +18,6 @@ export class HomePageComponent {
   private readonly gameService = inject(GameService);
 
   constructor() {
-    // Redirigir a game cuando se conecte
     this.gameService.state$
       .pipe(
         filter((state) => state !== null),
